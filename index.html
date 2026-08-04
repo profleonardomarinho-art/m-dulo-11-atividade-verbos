@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activité - Les actions du quotidien</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .hint-blurred {
+            filter: blur(4px);
+            user-select: none;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body class="bg-blue-50 font-sans text-gray-800 min-h-screen flex flex-col">
+
+    <!-- ================= WELCOME SCREEN ================= -->
+    <div id="screen-welcome" class="flex-1 flex flex-col items-center justify-center p-4">
+        <div class="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8 md:p-12 text-center border-t-8 border-blue-500 transition-all">
+            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <span class="text-4xl">🗣️</span>
+            </div>
+            
+            <h2 class="text-sm font-bold tracking-widest text-blue-500 uppercase mb-3">
+                Cours Vers la France
+            </h2>
+            
+            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-6 leading-tight">
+                Activité <br/>
+                <span class="text-blue-600">Les actions du quotidien</span>
+            </h1>
+            
+            <p class="text-gray-500 mb-8 text-lg">
+                Professeur Leonardo Marinho
+            </p>
+            
+            <!-- Student Name Input Section -->
+            <div class="bg-gray-50 rounded-xl p-6 mb-8 text-left border border-gray-100 shadow-inner">
+                <label for="student-name" class="block text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                    <i data-lucide="user" class="text-blue-500 w-4 h-4"></i> Ton nom ou prénom :
+                </label>
+                <input type="text" id="student-name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all text-lg" placeholder="Écris ici...">
+                <p class="text-xs text-gray-500 mt-2">* Requis pour commencer l'activité.</p>
+            </div>
+
+            <button 
+                id="btn-start"
+                disabled
+                class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-300 bg-blue-600 border border-transparent rounded-full hover:bg-blue-700 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none w-full md:w-auto"
+            >
+                C'est parti !
+                <i data-lucide="play" class="ml-2 w-5 h-5 group-enabled:group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= ACTIVITY SCREEN ================= -->
+    <div id="screen-activity" class="hidden flex-1 flex flex-col py-6 px-4 md:py-10 max-w-6xl mx-auto w-full h-screen">
+        
+        <!-- Header & Progress -->
+        <div class="mb-4 shrink-0">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h2 class="text-sm font-bold text-blue-500 uppercase tracking-widest mb-1">Activité de conversation</h2>
+                    <h1 class="text-2xl font-bold text-gray-800">Les actions du quotidien</h1>
+                </div>
+                <div class="text-right">
+                    <span id="progress-text" class="text-lg font-bold text-blue-700 bg-blue-100 px-4 py-1.5 rounded-full">
+                        Situation 1 / 7
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 14%"></div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="bg-white rounded-2xl shadow-xl border border-blue-100 overflow-hidden flex-1 flex flex-col md:flex-row relative min-h-0">
+            
+            <!-- LEFT COLUMN: Image & Hints -->
+            <div class="md:w-5/12 flex flex-col border-b md:border-b-0 md:border-r border-gray-100 bg-white overflow-y-auto">
+                <div class="p-6 flex flex-col">
+                    
+                    <!-- Fixed 16:9 Image Area -->
+                    <div id="image-container" class="w-full bg-gray-50 rounded-xl border border-gray-200 mb-6 flex items-center justify-center overflow-hidden shadow-inner cursor-pointer hover:opacity-95 transition-opacity relative group shrink-0" style="aspect-ratio: 16/9;">
+                        <img id="sit-image" src="" alt="Situation" class="w-full h-full object-contain">
+                        <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white bg-black/70 px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2">
+                                <i data-lucide="eye" class="w-4 h-4"></i> Agrandir l'image
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Aide pour parler -->
+                    <div class="flex-1 mt-2">
+                        <div class="flex items-center gap-2 mb-4">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                                <span class="text-xl">💡</span> Aide pour parler
+                            </h3>
+                        </div>
+                        
+                        <!-- Dynamic Hints Container -->
+                        <div id="hints-container" class="space-y-4 pb-4">
+                            <!-- Hints will be injected here via JS -->
+                        </div>
+                        
+                        <!-- Note Container -->
+                        <div id="note-container" class="hidden mt-4 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg shadow-sm">
+                            <h4 id="note-title" class="font-bold text-yellow-800 flex items-center gap-2 mb-1">
+                                <i data-lucide="info" class="w-4 h-4"></i>
+                            </h4>
+                            <p id="note-content" class="text-sm text-yellow-700 whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Question, Textarea, Vocabulary & Checklist -->
+            <div class="md:w-7/12 p-6 md:p-8 flex flex-col bg-gray-50/50 overflow-y-auto">
+                
+                <!-- Question -->
+                <div class="mb-5 shrink-0">
+                    <div class="bg-blue-100 text-blue-800 inline-block px-3 py-1 rounded-md text-sm font-bold mb-3 shadow-sm">
+                        Question
+                    </div>
+                    <p id="sit-question" class="text-xl md:text-2xl font-medium leading-relaxed text-gray-800"></p>
+                </div>
+
+                <!-- Answer Area (Flex-1 to take up available space) -->
+                <div class="mb-5 flex-1 flex flex-col min-h-[16rem] relative">
+                    <textarea
+                        id="student-answer"
+                        placeholder="Écris ta réponse ou utilise le micro pour dicter..."
+                        spellcheck="false"
+                        lang="fr"
+                        class="w-full h-full p-5 pb-16 bg-white border-2 border-blue-100 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all resize-none shadow-sm text-gray-700 text-lg"
+                    ></textarea>
+                    
+                    <!-- Microphone System -->
+                    <div class="absolute bottom-4 right-4 flex items-center gap-3">
+                        <span id="mic-error" class="hidden text-xs text-red-500 bg-red-50 px-2 py-1 rounded border border-red-100 shadow-sm"></span>
+                        <span id="mic-status" class="hidden flex items-center gap-2 text-sm text-blue-600 font-medium bg-blue-50 px-3 py-1.5 rounded-full animate-pulse border border-blue-100">
+                            <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            Écoute en cours...
+                        </span>
+                        <button
+                            id="btn-mic"
+                            title="Commencer la dictée vocale (fr-FR)"
+                            class="p-3.5 rounded-full shadow-md transition-all flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white hover:scale-105"
+                        >
+                            <i data-lucide="mic" id="mic-icon" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vocabulaire (Always visible) -->
+                <div id="vocab-container" class="bg-indigo-50/80 rounded-xl p-5 border border-indigo-100 shadow-sm mb-5 shrink-0">
+                    <h4 class="font-bold text-indigo-800 mb-4 flex items-center gap-2 uppercase tracking-wide text-sm">
+                        <span class="text-lg">📖</span> Vocabulaire
+                    </h4>
+                    <div id="vocab-items" class="flex flex-wrap gap-2">
+                        <!-- Vocab items injected here -->
+                    </div>
+                </div>
+
+                <!-- J'ai utilisé Checklist -->
+                <div class="bg-white rounded-xl p-5 border border-blue-100 shadow-sm shrink-0">
+                    <h4 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="check-circle" class="text-blue-500 w-5 h-5"></i>
+                        J'ai utilisé :
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="checklist-container">
+                        <!-- Checkbox Verbe -->
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors group">
+                            <div class="w-6 h-6 rounded flex items-center justify-center border-2 transition-colors bg-white border-gray-300 group-hover:border-blue-400 checkbox-box" data-key="verbe">
+                                <i data-lucide="check" class="text-white w-4 h-4 hidden check-icon"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-600 checkbox-label" data-key="verbe">un verbe d'action</span>
+                        </label>
+                        <!-- Checkbox Connecteur -->
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors group">
+                            <div class="w-6 h-6 rounded flex items-center justify-center border-2 transition-colors bg-white border-gray-300 group-hover:border-blue-400 checkbox-box" data-key="connecteur">
+                                <i data-lucide="check" class="text-white w-4 h-4 hidden check-icon"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-600 checkbox-label" data-key="connecteur">un connecteur logique</span>
+                        </label>
+                        <!-- Checkbox Vocabulaire -->
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors group">
+                            <div class="w-6 h-6 rounded flex items-center justify-center border-2 transition-colors bg-white border-gray-300 group-hover:border-blue-400 checkbox-box" data-key="vocabulaire">
+                                <i data-lucide="check" class="text-white w-4 h-4 hidden check-icon"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-600 checkbox-label" data-key="vocabulaire">un mot du vocabulaire</span>
+                        </label>
+                        <!-- Checkbox Expression -->
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 hover:bg-blue-50 cursor-pointer transition-colors group">
+                            <div class="w-6 h-6 rounded flex items-center justify-center border-2 transition-colors bg-white border-gray-300 group-hover:border-blue-400 checkbox-box" data-key="expression">
+                                <i data-lucide="check" class="text-white w-4 h-4 hidden check-icon"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-600 checkbox-label" data-key="expression">une expression</span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="mt-4 shrink-0 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+            <button id="btn-prev" class="flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium transition-colors text-blue-700 bg-blue-50 hover:bg-blue-100">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                Précédent
+            </button>
+            
+            <button id="btn-next" class="flex items-center gap-2 px-6 py-2.5 rounded-lg font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg">
+                <span id="btn-next-text">Suivant</span>
+                <i data-lucide="chevron-right" id="btn-next-icon" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= FINAL SCREEN ================= -->
+    <div id="screen-final" class="hidden flex-1 py-12 px-4">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="bg-blue-600 p-8 text-center text-white">
+                    <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                        <i data-lucide="check-circle" class="w-10 h-10 text-white"></i>
+                    </div>
+                    <h1 class="text-3xl font-bold mb-2">Bien joué !</h1>
+                    <p class="text-blue-100 text-lg" id="final-congrats">Tu as terminé l'activité avec succès.</p>
+                </div>
+                
+                <div class="p-6 md:p-8">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4">Résumé de tes réponses</h2>
+                    
+                    <div id="answers-summary" class="space-y-8 mb-8">
+                        <!-- Summaries injected here -->
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center mt-8 border-t pt-8">
+                        <button id="btn-copy" class="flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-lg transition-colors">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                            <span id="btn-copy-text">Copier mes réponses</span>
+                        </button>
+                        
+                        <button id="btn-restart" class="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors shadow-md shadow-blue-200">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                            Recommencer l'activité
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Fullscreen Modal -->
+    <div id="image-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 transition-opacity">
+        <button id="btn-close-modal" class="absolute top-6 right-6 text-white hover:text-gray-300 bg-black/50 p-2 rounded-full transition-colors z-10">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <div class="max-w-5xl w-full h-[85vh] flex items-center justify-center relative">
+            <img id="modal-image" src="" alt="Situation agrandie" class="max-w-full max-h-full object-contain rounded-lg shadow-2xl">
+        </div>
+    </div>
+
+    <script>
+        // Data Structure
+        const situationsData = [
+            {
+                id: 1,
+                img: 'https://i.imgur.com/kLHBJ9x.jpg',
+                question: "Qu'est-ce qui se passe dans cette situation ? Décris les actions de chaque personne.",
+                hints: {
+                    verbes: [
+                        { fr: 'faire', pt: 'fazer' },
+                        { fr: 'laver', pt: 'lavar' },
+                        { fr: 'essuyer', pt: 'secar / enxugar' },
+                        { fr: 'partager', pt: 'compartilhar / dividir' },
+                        { fr: 'manger', pt: 'comer' },
+                        { fr: "être assis(e)", pt: 'estar sentado(a)' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'une assiette', pt: 'um prato' },
+                        { fr: 'un verre', pt: 'um copo' },
+                        { fr: 'une fourchette', pt: 'um garfo' },
+                        { fr: 'un couteau', pt: 'uma faca' },
+                        { fr: 'une serviette', pt: 'um guardanapo' },
+                        { fr: 'un torchon', pt: 'um pano de prato' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: 'sur', pt: 'sobre / em cima de' },
+                        { fr: 'à côté de', pt: 'ao lado de' },
+                        { fr: 'devant', pt: 'na frente de' },
+                        { fr: 'avec', pt: 'com' }
+                    ],
+                    expressions: [
+                        { fr: 'faire la vaisselle', pt: 'lavar a louça' },
+                        { fr: 'être en train de + infinitif', pt: 'estar fazendo algo' }
+                    ]
+                }
+            },
+            {
+                id: 2,
+                img: 'https://i.imgur.com/toWpJVm.jpg',
+                question: "Qu'est-ce que les personnes font pour nettoyer la maison ?",
+                hints: {
+                    verbes: [
+                        { fr: 'enlever', pt: 'tirar' },
+                        { fr: 'dépoussiérer', pt: 'tirar o pó' },
+                        { fr: 'balayer', pt: 'varrer' },
+                        { fr: 'nettoyer', pt: 'limpar' },
+                        { fr: 'passer', pt: 'passar' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'un balai', pt: 'uma vassoura' },
+                        { fr: 'un plumeau', pt: 'um espanador' },
+                        { fr: 'la poussière', pt: 'a poeira' },
+                        { fr: 'une éponge', pt: 'uma esponja' },
+                        { fr: 'un vaporisateur', pt: 'um borrifador' },
+                        { fr: 'le sol', pt: 'o chão' },
+                        { fr: 'une étagère', pt: 'uma prateleira' },
+                        { fr: 'une table', pt: 'uma mesa' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: 'puis', pt: 'depois / então' },
+                        { fr: 'ensuite', pt: 'em seguida' }
+                    ],
+                    expressions: [
+                        { fr: 'faire le ménage', pt: 'fazer a faxina' }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                img: 'https://i.imgur.com/ZhEo35s.jpg',
+                question: "Qu'est-ce qui s'est passé avant et après sur cette image ?",
+                hints: {
+                    verbes: [
+                        { fr: 'essayer', pt: 'experimentar' },
+                        { fr: 'acheter', pt: 'comprar' },
+                        { fr: 'laver', pt: 'lavar' },
+                        { fr: 'mettre', pt: 'colocar / vestir' },
+                        { fr: 'enlever', pt: 'tirar' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'une robe', pt: 'um vestido' },
+                        { fr: 'un vêtement', pt: 'uma roupa' },
+                        { fr: 'des vêtements sales', pt: 'roupas sujas' },
+                        { fr: 'une machine à laver', pt: 'uma máquina de lavar' },
+                        { fr: 'un panier à linge', pt: 'um cesto de roupa' },
+                        { fr: 'un miroir', pt: 'um espelho' },
+                        { fr: 'un colis', pt: 'um pacote / encomenda' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: 'avant', pt: 'antes' },
+                        { fr: 'après', pt: 'depois' },
+                        { fr: "d'abord", pt: 'primeiramente' } 
+                    ],
+                    expressions: [
+                        { fr: 'faire la lessive', pt: 'lavar a roupa' },
+                        { fr: 'elle a acheté', pt: 'ela comprou' },
+                        { fr: 'elle a fait', pt: 'ela fez' }
+                    ]
+                }
+            },
+            {
+                id: 4,
+                img: 'https://i.imgur.com/9ajX0IQ.jpg',
+                question: "Qu'est-ce qu'il fait maintenant ? Et qu'est-ce qu'il espère faire ensuite ?",
+                hints: {
+                    verbes: [
+                        { fr: 'payer', pt: 'pagar' },
+                        { fr: 'envoyer', pt: 'enviar' },
+                        { fr: 'acheter', pt: 'comprar' },
+                        { fr: 'boire', pt: 'beber' },
+                        { fr: 'prendre', pt: 'pegar / tomar' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'une facture', pt: 'uma conta / fatura' },
+                        { fr: 'une connexion internet', pt: 'uma conexão de internet' },
+                        { fr: 'un site internet', pt: 'um site' },
+                        { fr: 'un e-mail', pt: 'um e-mail' },
+                        { fr: 'des chaussures', pt: 'sapatos' },
+                        { fr: 'un bureau', pt: 'uma mesa/escritório' },
+                        { fr: 'un café', pt: 'um café / uma cafeteria' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: 'pendant que', pt: 'enquanto' },
+                        { fr: 'maintenant', pt: 'agora' },
+                        { fr: 'plus tard', pt: 'mais tarde' }
+                    ],
+                    expressions: [
+                        { fr: 'payer une facture', pt: 'pagar uma conta' },
+                        { fr: 'envoyer un e-mail', pt: 'enviar um e-mail' }
+                    ]
+                }
+            },
+            {
+                id: 5,
+                img: 'https://i.imgur.com/BFve4Hz.jpg',
+                question: "Racontez les différentes étapes de son arrivée à l'hôtel.",
+                hints: {
+                    verbes: [
+                        { fr: 'arriver', pt: 'chegar' },
+                        { fr: 'épeler', pt: 'soletrar' },
+                        { fr: 'appuyer sur', pt: 'apertar / pressionar' },
+                        { fr: 'prendre', pt: 'pegar' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'une réception', pt: 'uma recepção' },
+                        { fr: 'une réservation', pt: 'uma reserva' },
+                        { fr: 'un bouton', pt: 'um botão' },
+                        { fr: 'un ascenseur', pt: 'um elevador' },
+                        { fr: 'un étage', pt: 'um andar' },
+                        { fr: 'une valise', pt: 'uma mala' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: "d'abord", pt: 'primeiro' },
+                        { fr: "ensuite / puis", pt: 'depois / em seguida' },
+                        { fr: 'enfin', pt: 'enfim / finalmente' }
+                    ],
+                    expressions: [
+                        { fr: 'faire une réservation', pt: 'fazer uma reserva' },
+                        { fr: "arriver à l'hôtel", pt: 'chegar ao hotel' }
+                    ]
+                }
+            },
+            {
+                id: 6,
+                img: 'https://i.imgur.com/VXjLof5.jpg',
+                question: "Qu'est-ce qu'elle fait maintenant ? Qu'est-ce qu'elle va faire après ?",
+                hints: {
+                    verbes: [
+                        { fr: 'faire', pt: 'fazer' },
+                        { fr: 'jeter', pt: 'jogar fora' },
+                        { fr: 'amener', pt: 'levar' },
+                        { fr: 'acheter', pt: 'comprar' },
+                        { fr: 'aller', pt: 'ir' }
+                    ],
+                    vocabulaire: [
+                        { fr: 'un lit', pt: 'uma cama' },
+                        { fr: 'un drap', pt: 'um lençol' },
+                        { fr: 'une couverture', pt: 'um cobertor' },
+                        { fr: 'une poubelle', pt: 'uma lixeira' },
+                        { fr: 'un sac poubelle', pt: 'um saco de lixo' },
+                        { fr: 'un enfant', pt: 'uma criança' },
+                        { fr: 'un panier', pt: 'uma cesta' },
+                        { fr: 'des légumes', pt: 'legumes/verduras' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: "d'abord", pt: 'primeiramente' },
+                        { fr: "ensuite / puis", pt: 'depois / em seguida' },
+                        { fr: 'enfin', pt: 'enfim / finalmente' },
+                        { fr: 'parce que', pt: 'porque' },
+                        { fr: 'pour', pt: 'para' }
+                    ],
+                    expressions: [
+                        { fr: 'faire le lit', pt: 'fazer a cama' },
+                        { fr: 'faire les courses', pt: 'fazer compras' },
+                        { fr: 'jeter la poubelle', pt: 'jogar o lixo fora' }
+                    ]
+                },
+                note: {
+                    title: "Différence importante",
+                    content: "une poubelle = récipient où l'on met les déchets dans la maison\nune poubelle extérieure / un conteneur = grande poubelle à l'extérieur"
+                }
+            },
+            {
+                id: 7,
+                img: 'https://i.imgur.com/V0C4g2r.jpg',
+                question: "Qu'est-ce qu'il espère obtenir avec sa chaîne ?",
+                hints: {
+                    verbes: [
+                        { fr: 'espérer', pt: 'esperar (esperança)' },
+                        { fr: 'partager', pt: 'compartilhar' },
+                        { fr: 'avoir', pt: 'ter' },
+                        { fr: 'pouvoir', pt: 'poder' },
+                        { fr: 'rire', pt: 'rir' },
+                        { fr: "s'amuser", pt: 'divertir-se' },
+                        { fr: 'acheter', pt: 'comprar' }
+                    ],
+                    vocabulaire: [
+                        { fr: "de l'argent", pt: 'dinheiro' },
+                        { fr: 'une chaîne', pt: 'um canal' },
+                        { fr: 'un abonnement', pt: 'uma assinatura' },
+                        { fr: 'un abonné', pt: 'um inscrito' },
+                        { fr: 'une vidéo', pt: 'um vídeo' },
+                        { fr: 'une voiture', pt: 'um carro' }
+                    ],
+                    prepositionsEtConnecteurs: [
+                        { fr: 'grâce à', pt: 'graças a' },
+                        { fr: 'parce que', pt: 'porque' }
+                    ],
+                    expressions: [
+                        { fr: 'une nouvelle voiture', pt: 'um carro novo' },
+                        { fr: 'avoir beaucoup de succès', pt: 'fazer muito sucesso' },
+                        { fr: "tout le monde s'amuse", pt: 'todo mundo se diverte' }
+                    ]
+                }
+            }
+        ];
+
+        // State Variables
+        let currentScreen = 'welcome';
+        let studentName = "";
+        let currentIndex = 0;
+        let answers = Array(situationsData.length).fill('');
+        let checklists = Array(situationsData.length).fill(null).map(() => ({
+            verbe: false, connecteur: false, vocabulaire: false, expression: false
+        }));
+        
+        // Speech Recognition
+        let recognition = null;
+        let isListening = false;
+        let baseText = ""; // Guarda o texto existente antes da gravação atual
+
+        // DOM Elements
+        const screens = {
+            welcome: document.getElementById('screen-welcome'),
+            activity: document.getElementById('screen-activity'),
+            final: document.getElementById('screen-final')
+        };
+        
+        // Welcome
+        const inputName = document.getElementById('student-name');
+        const btnStart = document.getElementById('btn-start');
+        
+        // Activity
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const sitImage = document.getElementById('sit-image');
+        const imageContainer = document.getElementById('image-container');
+        const sitQuestion = document.getElementById('sit-question');
+        const studentAnswer = document.getElementById('student-answer');
+        const hintsContainer = document.getElementById('hints-container');
+        const vocabItems = document.getElementById('vocab-items');
+        const noteContainer = document.getElementById('note-container');
+        const noteTitle = document.getElementById('note-title');
+        const noteContent = document.getElementById('note-content');
+        
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        
+        const btnMic = document.getElementById('btn-mic');
+        const micStatus = document.getElementById('mic-status');
+        const micError = document.getElementById('mic-error');
+        
+        // Checklist
+        const checkboxBoxes = document.querySelectorAll('.checkbox-box');
+        
+        // Modal
+        const imageModal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        
+        // Final
+        const finalCongrats = document.getElementById('final-congrats');
+        const answersSummary = document.getElementById('answers-summary');
+        const btnCopy = document.getElementById('btn-copy');
+        const btnCopyText = document.getElementById('btn-copy-text');
+        const btnRestart = document.getElementById('btn-restart');
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupEventListeners();
+            initSpeechRecognition();
+        });
+
+        function setupEventListeners() {
+            // Welcome screen
+            inputName.addEventListener('input', (e) => {
+                studentName = e.target.value.trim();
+                btnStart.disabled = studentName.length === 0;
+            });
+
+            btnStart.addEventListener('click', () => {
+                if(studentName.length > 0) {
+                    switchScreen('activity');
+                    renderSituation();
+                }
+            });
+
+            // Navigation
+            btnPrev.addEventListener('click', () => {
+                if (currentIndex > 0) {
+                    stopListening();
+                    currentIndex--;
+                    renderSituation();
+                }
+            });
+
+            btnNext.addEventListener('click', () => {
+                stopListening();
+                if (currentIndex < situationsData.length - 1) {
+                    currentIndex++;
+                    renderSituation();
+                } else {
+                    switchScreen('final');
+                    renderFinal();
+                }
+            });
+
+            // Textarea
+            studentAnswer.addEventListener('input', (e) => {
+                answers[currentIndex] = e.target.value;
+            });
+
+            // Checklist Interaction
+            checkboxBoxes.forEach(box => {
+                box.parentElement.addEventListener('click', (e) => {
+                    e.preventDefault(); // Prevent default label click
+                    const key = box.getAttribute('data-key');
+                    checklists[currentIndex][key] = !checklists[currentIndex][key];
+                    updateChecklistUI();
+                });
+            });
+
+            // Modal
+            imageContainer.addEventListener('click', () => {
+                modalImage.src = situationsData[currentIndex].img;
+                imageModal.classList.remove('hidden');
+            });
+            btnCloseModal.addEventListener('click', () => {
+                imageModal.classList.add('hidden');
+            });
+
+            // Mic
+            btnMic.addEventListener('click', toggleListening);
+
+            // Final
+            btnCopy.addEventListener('click', copyResults);
+            btnRestart.addEventListener('click', restartActivity);
+        }
+
+        function switchScreen(screen) {
+            currentScreen = screen;
+            screens.welcome.classList.add('hidden');
+            screens.activity.classList.add('hidden');
+            screens.final.classList.add('hidden');
+            screens[screen].classList.remove('hidden');
+        }
+
+        function renderSituation() {
+            const sit = situationsData[currentIndex];
+            
+            // Progress
+            progressText.innerText = `Situation ${currentIndex + 1} / ${situationsData.length}`;
+            progressBar.style.width = `${((currentIndex + 1) / situationsData.length) * 100}%`;
+            
+            // Nav Buttons
+            btnPrev.disabled = currentIndex === 0;
+            if(currentIndex === 0) {
+                btnPrev.classList.add('text-gray-400', 'bg-gray-100', 'cursor-not-allowed');
+                btnPrev.classList.remove('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100');
+            } else {
+                btnPrev.classList.remove('text-gray-400', 'bg-gray-100', 'cursor-not-allowed');
+                btnPrev.classList.add('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100');
+            }
+
+            if(currentIndex === situationsData.length - 1) {
+                btnNext.innerHTML = `<span id="btn-next-text">Terminer</span><i data-lucide="check-circle" class="w-5 h-5"></i>`;
+            } else {
+                btnNext.innerHTML = `<span id="btn-next-text">Suivant</span><i data-lucide="chevron-right" class="w-5 h-5"></i>`;
+            }
+            
+            // Content
+            sitImage.src = sit.img;
+            sitQuestion.innerText = sit.question;
+            studentAnswer.value = answers[currentIndex];
+            
+            // Hints
+            renderHints(sit.hints);
+            renderVocabulary(sit.hints.vocabulaire);
+            
+            // Note
+            if (sit.note) {
+                noteContainer.classList.remove('hidden');
+                noteTitle.innerHTML = `<i data-lucide="info" class="w-4 h-4"></i> ${sit.note.title}`;
+                noteContent.innerText = sit.note.content;
+            } else {
+                noteContainer.classList.add('hidden');
+            }
+            
+            updateChecklistUI();
+            lucide.createIcons();
+        }
+
+        function createHintCategoryHTML(title, items, idStr) {
+            if (!items || items.length === 0) return '';
+            
+            let badgesHTML = items.map(item => `
+                <span class="bg-blue-50/80 flex flex-col justify-center px-3 py-1.5 rounded-md border border-blue-100 shadow-sm">
+                    <span class="text-blue-800 font-semibold text-sm">${item.fr}</span>
+                    <span class="text-gray-600 text-xs mt-0.5">(${item.pt})</span>
+                </span>
+            `).join('');
+
+            return `
+            <div class="bg-white rounded-lg border border-blue-100 shadow-sm overflow-hidden transition-all duration-300">
+                <div class="flex justify-between items-center p-3 bg-blue-50/50 border-b border-blue-50">
+                    <h4 class="font-semibold text-blue-800 uppercase text-sm tracking-wide flex items-center gap-2">
+                        ${title}
+                        <span class="text-xs font-normal bg-blue-200 text-blue-800 px-2 py-0.5 rounded-full">${items.length}</span>
+                    </h4>
+                    <button class="hint-toggle-btn flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-md font-bold transition-colors uppercase tracking-wider bg-blue-100 text-blue-700 hover:bg-blue-200" data-target="${idStr}">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i><span class="btn-text">AFFICHER</span>
+                    </button>
+                </div>
+                
+                <div class="relative p-4">
+                    <div id="${idStr}-overlay" class="hint-overlay absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center cursor-pointer transition-all duration-300" data-target="${idStr}">
+                        <div class="bg-white/90 px-4 py-2 rounded-full shadow-sm text-blue-600 font-medium text-sm flex items-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                            Cliquez pour afficher les suggestions
+                        </div>
+                    </div>
+                    
+                    <div id="${idStr}-content" class="hint-content flex flex-wrap gap-2 opacity-30 transition-opacity duration-300">
+                        ${badgesHTML}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderHints(hints) {
+            let html = '';
+            if (hints.verbes) html += createHintCategoryHTML('VERBES', hints.verbes, 'hint-verbes');
+            if (hints.prepositionsEtConnecteurs) html += createHintCategoryHTML('PRÉPOSITIONS ET CONNECTEURS LOGIQUES', hints.prepositionsEtConnecteurs, 'hint-prep');
+            if (hints.expressions) html += createHintCategoryHTML('EXPRESSIONS', hints.expressions, 'hint-expr');
+            
+            hintsContainer.innerHTML = html;
+            
+            // Attach toggle logic
+            document.querySelectorAll('.hint-toggle-btn, .hint-overlay').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    const targetId = e.currentTarget.getAttribute('data-target');
+                    toggleHintVisibility(targetId);
+                });
+            });
+        }
+
+        function toggleHintVisibility(idStr) {
+            const overlay = document.getElementById(`${idStr}-overlay`);
+            const content = document.getElementById(`${idStr}-content`);
+            const btn = document.querySelector(`.hint-toggle-btn[data-target="${idStr}"]`);
+            
+            if (overlay.classList.contains('hidden')) {
+                // Was visible, make it hidden
+                overlay.classList.remove('hidden');
+                content.classList.remove('opacity-100');
+                content.classList.add('opacity-30');
+                
+                btn.classList.remove('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+                btn.classList.add('bg-blue-100', 'text-blue-700', 'hover:bg-blue-200');
+                btn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span class="btn-text">AFFICHER</span>`;
+            } else {
+                // Was hidden, make it visible
+                overlay.classList.add('hidden');
+                content.classList.remove('opacity-30');
+                content.classList.add('opacity-100');
+                
+                btn.classList.remove('bg-blue-100', 'text-blue-700', 'hover:bg-blue-200');
+                btn.classList.add('bg-gray-100', 'text-gray-600', 'hover:bg-gray-200');
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-3.5 h-3.5"></i><span class="btn-text">CACHER</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        function renderVocabulary(vocabItemsArr) {
+            if (!vocabItemsArr || vocabItemsArr.length === 0) {
+                document.getElementById('vocab-container').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('vocab-container').classList.remove('hidden');
+            let badgesHTML = vocabItemsArr.map(item => `
+                <span class="bg-white flex flex-col justify-center px-3 py-1.5 rounded-md border border-indigo-100 shadow-sm transition-colors hover:border-indigo-200">
+                    <span class="text-indigo-800 font-semibold text-sm">${item.fr}</span>
+                    <span class="text-gray-500 text-xs mt-0.5">(${item.pt})</span>
+                </span>
+            `).join('');
+            
+            vocabItems.innerHTML = badgesHTML;
+        }
+
+        function updateChecklistUI() {
+            const currentChecks = checklists[currentIndex];
+            checkboxBoxes.forEach(box => {
+                const key = box.getAttribute('data-key');
+                const label = document.querySelector(`.checkbox-label[data-key="${key}"]`);
+                const icon = box.querySelector('.check-icon');
+                
+                if (currentChecks[key]) {
+                    box.classList.remove('bg-white', 'border-gray-300');
+                    box.classList.add('bg-blue-500', 'border-blue-500');
+                    if(icon) icon.classList.remove('hidden');
+                    label.classList.remove('text-gray-600');
+                    label.classList.add('text-blue-700');
+                } else {
+                    box.classList.add('bg-white', 'border-gray-300');
+                    box.classList.remove('bg-blue-500', 'border-blue-500');
+                    if(icon) icon.classList.add('hidden');
+                    label.classList.add('text-gray-600');
+                    label.classList.remove('text-blue-700');
+                }
+            });
+        }
+
+        // Speech Recognition Atualizado
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = 'fr-FR';
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    // Salva o texto que já existia para não perdê-lo
+                    baseText = studentAnswer.value;
+                    // Garante que haja um espaço antes de adicionar o novo áudio
+                    if (baseText.length > 0 && !baseText.endsWith(' ')) {
+                        baseText += ' ';
+                    }
+                    
+                    micError.classList.add('hidden');
+                    micStatus.classList.remove('hidden');
+                    btnMic.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    btnMic.classList.add('bg-red-500', 'hover:bg-red-600', 'animate-bounce');
+                    btnMic.innerHTML = '<i data-lucide="mic-off" class="w-5 h-5"></i>';
+                    lucide.createIcons();
+                };
+
+                recognition.onresult = (event) => {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+
+                    // Iterar sempre do início do array de resultados contorna o bug
+                    // de duplicação do Android/Chrome e traz um histórico limpo.
+                    for (let i = 0; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalTranscript += event.results[i][0].transcript;
+                        } else {
+                            interimTranscript += event.results[i][0].transcript;
+                        }
+                    }
+
+                    // Junta o texto original com os resultados finais da sessão + temporários (em tempo real)
+                    let displayText = baseText + finalTranscript + interimTranscript;
+                    studentAnswer.value = displayText;
+                    answers[currentIndex] = displayText;
+                };
+
+                recognition.onerror = (event) => {
+                    console.error("Speech recognition error", event.error);
+                    stopListening();
+                    micError.innerText = "Erreur: " + event.error;
+                    micError.classList.remove('hidden');
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    resetMicUI();
+                };
+            } else {
+                micError.innerText = "Non supporté par ce navigateur.";
+                micError.classList.remove('hidden');
+            }
+        }
+
+        function toggleListening() {
+            if (!recognition) return;
+            
+            if (isListening) {
+                stopListening();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+        }
+
+        function stopListening() {
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+            resetMicUI();
+        }
+
+        function resetMicUI() {
+            isListening = false;
+            micStatus.classList.add('hidden');
+            btnMic.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            btnMic.classList.remove('bg-red-500', 'hover:bg-red-600', 'animate-bounce');
+            btnMic.innerHTML = '<i data-lucide="mic" class="w-5 h-5"></i>';
+            lucide.createIcons();
+        }
+
+        // Final Screen
+        function renderFinal() {
+            finalCongrats.innerText = `Félicitations ${studentName} ! Tu as terminé l'activité avec succès.`;
+            
+            let html = '';
+            situationsData.forEach((sit, index) => {
+                let ans = answers[index];
+                html += `
+                <div class="bg-gray-50 rounded-xl p-5 border border-gray-100">
+                    <div class="flex items-start gap-4 flex-col md:flex-row">
+                        <img src="${sit.img}" alt="Situation ${index + 1}" class="w-full md:w-32 h-24 object-cover rounded-lg shadow-sm">
+                        <div class="flex-1 w-full">
+                            <span class="text-sm font-bold text-blue-500 uppercase tracking-wider">Situation ${index + 1}</span>
+                            <h3 class="font-medium text-gray-900 mt-1 mb-3">${sit.question}</h3>
+                            <div class="bg-white p-4 rounded-lg border border-gray-200 text-gray-700 min-h-[3rem] whitespace-pre-wrap">${ans ? ans : '<span class="text-gray-400 italic">Aucune réponse fournie.</span>'}</div>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            answersSummary.innerHTML = html;
+        }
+
+        function copyResults() {
+            let textToCopy = `Activité - Les actions du quotidien\nRéponses de l'élève : ${studentName}\n\n`;
+            
+            situationsData.forEach((sit, index) => {
+                textToCopy += `--- Situation ${index + 1} ---\nQuestion: ${sit.question}\nRéponse: ${answers[index] || "Aucune réponse"}\n\n`;
+            });
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHtml = btnCopy.innerHTML;
+                btnCopy.innerHTML = `<i data-lucide="check" class="w-5 h-5 text-green-600"></i><span class="text-green-700">Copié !</span>`;
+                lucide.createIcons();
+                setTimeout(() => {
+                    btnCopy.innerHTML = originalHtml;
+                    lucide.createIcons();
+                }, 2000);
+            }).catch(err => console.error('Failed to copy text: ', err));
+        }
+
+        function restartActivity() {
+            answers = Array(situationsData.length).fill('');
+            checklists = Array(situationsData.length).fill(null).map(() => ({
+                verbe: false, connecteur: false, vocabulaire: false, expression: false
+            }));
+            currentIndex = 0;
+            switchScreen('welcome');
+            // Retain the student's name in input
+        }
+
+    </script>
+</body>
+</html>
